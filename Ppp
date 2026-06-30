@@ -1,0 +1,67 @@
+Вот максимально короткий, лаконичный и рабочий код на C# (с использованием современных top-level statements), реализующий паттерн Прототип (Prototype) для билетов:
+
+using System;
+
+// 1. Создаем оригинальные билеты (прототипы)
+var airProto = new AirTicket("Москва", "Сочи", "SU-112");
+var trainProto = new TrainTicket("Москва", "СПб", 5);
+
+// 2. Клонируем их и меняем детали для новых пассажиров
+var airClone = (AirTicket)airProto.Clone();
+airClone.Flight = "SU-115"; // Изменили рейс
+
+var trainClone = (TrainTicket)trainProto.Clone();
+trainClone.Carriage = 12; // Изменили вагон
+
+// 3. Выводим результат, чтобы убедиться, что оригиналы не изменились
+Console.WriteLine("Оригиналы:");
+airProto.Show();
+trainProto.Show();
+
+Console.WriteLine("\nКлоны:");
+airClone.Show();
+trainClone.Show();
+
+
+// --- ОПИСАНИЕ КЛАССОВ ---
+
+abstract class Ticket
+{
+    public string From { get; set; }
+    public string To { get; set; }
+    
+    public Ticket(string from, string to) => (From, To) = (from, to);
+    public abstract Ticket Clone();
+    public abstract void Show();
+}
+
+class AirTicket : Ticket
+{
+    public string Flight { get; set; }
+    public AirTicket(string from, string to, string flight) : base(from, to) => Flight = flight;
+    
+    // MemberwiseClone() создает поверхностную копию объекта
+    public override Ticket Clone() => (Ticket)MemberwiseClone();
+    public override void Show() => Console.WriteLine($"Самолет: {From} -> {To} | Рейс: {Flight}");
+}
+
+class TrainTicket : Ticket
+{
+    public int Carriage { get; set; }
+    public TrainTicket(string from, string to, int carriage) : base(from, to) => Carriage = carriage;
+    
+    public override Ticket Clone() => (Ticket)MemberwiseClone();
+    public override void Show() => Console.WriteLine($"Поезд: {From} -> {To} | Вагон: {Carriage}");
+}
+
+class BusTicket : Ticket
+{
+    public int Seat { get; set; }
+    public BusTicket(string from, string to, int seat) : base(from, to) => Seat = seat;
+    
+    public override Ticket Clone() => (Ticket)MemberwiseClone();
+    public override void Show() => Console.WriteLine($"Автобус: {From} -> {To} | Место: {Seat}");
+}
+
+-----
+0.150959 ₽ · /balance_help
